@@ -34,6 +34,8 @@ wazuh-agent :1515 ────────────────→  wazuh.man
 
 The dashboard and API are bound to `127.0.0.1`: access them through an SSH tunnel, or serve the dashboard through the host's WAF (optional, [below](#through-the-waf-optional)). Agent ports (1514/1515) are exposed to the host network so managed hosts can reach the manager.
 
+> **About this repository.** A hardened baseline for the Wazuh manager, indexer and dashboard, usable on its own on any host with Docker or Podman, behind any BunkerWeb (import [template.json](template.json), a BunkerWeb community template). It is one of the samples of [TeamHardened 🡽](https://codefloe.com/TeamHardened/TeamHardened), which runs it as a rootless project in an account of its own, with firewall rules for that account and updates that roll back on failure; nothing here needs it. Versions are tagged (`v1.0.0`, …) and listed in [CHANGELOG.md](CHANGELOG.md).
+
 ## At a glance
 
 | Fact        | Value                         |
@@ -45,7 +47,7 @@ The dashboard and API are bound to `127.0.0.1`: access them through an SSH tunne
 
 ## Prerequisites
 
-**Container runtime.** This stack is written for Docker Compose (`docker compose`) on a root Docker daemon. If this machine is provisioned by this playbook, it runs Compose projects rootless (on Podman by default, or Docker), so either first adapt the stack as [Writing Compose files for a rootless host](../../roles/projects/README.md#writing-compose-files-for-a-rootless-host) describes (ports below 1024, host networking and kernel tuning are what usually need changes), or give the machine `container_platform: docker_root` (in `host_vars/<host>.yml`) and run the stack yourself on the root daemon that mode installs, opening its ports with UFW route rules ([docker](../../roles/docker/README.md#published-ports)).
+**Container runtime.** This stack is written for Docker Compose (`docker compose`) on a root Docker daemon. If this machine is provisioned by TeamHardened, it runs Compose projects rootless (on Podman by default, or Docker), so either first adapt the stack as [Writing Compose files for a rootless host 🡽](https://codefloe.com/TeamHardened/TeamHardened/src/branch/master/roles/projects/README.md#writing-compose-files-for-a-rootless-host) describes (ports below 1024, host networking and kernel tuning are what usually need changes), or give the machine `container_platform: docker_root` (in `host_vars/<host>.yml`) and run the stack yourself on the root daemon that mode installs, opening its ports with UFW route rules ([docker 🡽](https://codefloe.com/TeamHardened/TeamHardened/src/branch/master/roles/docker/README.md#published-ports)).
 
 ### On the Wazuh server
 
@@ -77,7 +79,7 @@ ansible-playbook playbook.yml --tags wazuh_agent --ask-vault-pass
 
 ## Install
 
-**1. Clone or copy this directory onto the Wazuh server.**
+**1. Clone this repository onto the Wazuh server.**
 
 **2. Create the environment file:**
 
@@ -165,7 +167,7 @@ Accept the self-signed certificate warning on first visit (the certificate is is
 > [!WARNING]
 > The dashboard shows every alert of every host, and its `admin` login is the indexer's password, which grants full access to all the events. Served on the internet, that login page is open to everyone. Prefer the tunnel or the VPN. If you must serve it, run it on a host that serves nothing else, give the `admin` account a long random password, and create named accounts with fewer rights for daily use.
 
-On a Wazuh server this playbook provisions, give the project's entry a `waf:` section. The dashboard listens on the host's loopback (`127.0.0.1:20443`) and answers HTTPS only, with its own certificate, so the WAF connects with TLS (`upstream_tls`):
+On a Wazuh server TeamHardened provisions, give the project's entry a `waf:` section. The dashboard listens on the host's loopback (`127.0.0.1:20443`) and answers HTTPS only, with its own certificate, so the WAF connects with TLS (`upstream_tls`):
 
 ```yaml
 projects:
@@ -177,13 +179,13 @@ projects:
       upstream_tls: true
 ```
 
-The host then applies [template.json](template.json) with every update, under the same rules as a project's labels ([projects role](../../roles/projects/README.md#waf-settings-from-the-projects-template)). With a BunkerWeb of your own instead, import the template as the community templates' [installation guide 🡽](https://github.com/bunkerity/bunkerweb-templates#install) describes, then set `SERVER_NAME` and `REVERSE_PROXY_HOST`.
+The host then applies [template.json](template.json) with every update, under the same rules as a project's labels ([projects role 🡽](https://codefloe.com/TeamHardened/TeamHardened/src/branch/master/roles/projects/README.md#waf-settings-from-the-projects-template)). With a BunkerWeb of your own instead, import the template as the community templates' [installation guide 🡽](https://github.com/bunkerity/bunkerweb-templates#install) describes, then set `SERVER_NAME` and `REVERSE_PROXY_HOST`.
 
-The dashboard's searches hold query text that can look like an attack to the Core Rule Set. `sudo waf-log wazuh --request <Request ID>` names the rule behind a 403, and the [bunkerweb README](../../roles/bunkerweb/README.md#when-the-waf-blocks-someone-it-should-not) shows how to exclude it for one path.
+The dashboard's searches hold query text that can look like an attack to the Core Rule Set. `sudo waf-log wazuh --request <Request ID>` names the rule behind a 403, and the [bunkerweb README 🡽](https://codefloe.com/TeamHardened/TeamHardened/src/branch/master/roles/bunkerweb/README.md#when-the-waf-blocks-someone-it-should-not) shows how to exclude it for one path.
 
 ## Settings
 
-[template.json](template.json) gives the dashboard's site these BunkerWeb settings, on top of the WAF's defaults (on a provisioned host, [the host's](../../roles/common/defaults/main/waf.yml)):
+[template.json](template.json) gives the dashboard's site these BunkerWeb settings, on top of the WAF's defaults (on a provisioned host, [the host's 🡽](https://codefloe.com/TeamHardened/TeamHardened/src/branch/master/roles/common/defaults/main/waf.yml)):
 
 - `REDIRECT_HTTP_TO_HTTPS` (`yes`): the admin password never crosses the network unencrypted.
 - `ALLOWED_METHODS` (`GET|POST|HEAD|PUT|DELETE|OPTIONS`): the methods the dashboard's own API calls use.
@@ -194,7 +196,7 @@ The dashboard's searches hold query text that can look like an attack to the Cor
 ## Files
 
 ```
-samples/wazuh-server/
+wazuh-server/
 ├── template.json                # BunkerWeb template for the dashboard (optional)
 ├── docker-compose.yml           # Main three-service stack
 ├── generate-certs.yml           # Certificate generator (run once before main stack)
@@ -307,7 +309,7 @@ Wazuh releases Manager, Indexer, and Dashboard as matching versions — all thre
 
 ## Security notes
 
-- **Dashboard** is bound to `127.0.0.1:20443`, reachable only via SSH tunnel, or through the WAF when you choose to serve it. Port 20443 rather than 443, so the stack also runs as a project of this playbook, whose unprivileged accounts can't bind ports below 1024, and rather than 8443, the WAF's own port. Never publish the dashboard port directly to the internet.
+- **Dashboard** is bound to `127.0.0.1:20443`, reachable only via SSH tunnel, or through the WAF when you choose to serve it. Port 20443 rather than 443, so the stack also runs as a TeamHardened project, whose unprivileged accounts can't bind ports below 1024, and rather than 8443, the WAF's own port. Never publish the dashboard port directly to the internet.
 - **API** (port 55000) is also bound to `127.0.0.1` — same rationale.
 - **Agent ports** (1514/1515) must be reachable from managed hosts. If using Tailscale or WireGuard, bind these to the VPN interface instead of `0.0.0.0` — agents connect via Tailscale IPs, and the ports are never reachable from the public internet.
 - The **enrollment password** (`authd.pass`) is the credential that allows new agents to register. If it leaks, an attacker could enroll a rogue agent. Rotate it by updating `secrets.yml`, re-running the playbook, and updating `authd.pass` on the manager.
