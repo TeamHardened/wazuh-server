@@ -54,7 +54,7 @@ services:
   # recommended for production use with more than a few agents.
   # ---------------------------------------------------------------------------
   wazuh.indexer:
-    image: wazuh/wazuh-indexer:4.14.10@sha256:1d2aeadb9de88c6d17ce12030606425deca5a210cdf5c87008843da38eb629ea
+    image: wazuh/wazuh-indexer:4.14.12@sha256:0f2510adb97bd9fb7032138728c4cb71bc296824f6f399a7fd3412ff37b5dfcf
     container_name: wazuh-indexer
     hostname: wazuh.indexer
     restart: unless-stopped
@@ -109,7 +109,7 @@ services:
   #   55000/tcp — Wazuh REST API
   # ---------------------------------------------------------------------------
   wazuh.manager:
-    image: wazuh/wazuh-manager:4.14.10@sha256:eabfa7ee4e63acb51c2130fa0583e30f843d030b091cf45a4fbd93d78fa21517
+    image: wazuh/wazuh-manager:4.14.12@sha256:f7886406c49da4aa4fe3636f3e9e2d564c8b97c45e72c28d6c73f011114a2290
     container_name: wazuh-manager
     hostname: wazuh.manager
     restart: unless-stopped
@@ -166,7 +166,7 @@ services:
   # Default login: admin / value of INDEXER_PASSWORD from .env
   # ---------------------------------------------------------------------------
   wazuh.dashboard:
-    image: wazuh/wazuh-dashboard:4.14.10@sha256:4d48be7210a291c00a2bd148cbd8bd61a25876e947b81790fd03f7d2aabda95a
+    image: wazuh/wazuh-dashboard:4.14.12@sha256:c4e3395ac49013d4d948ddbe90614927e6753462a6796c7deda393af94c3caf8
     container_name: wazuh-dashboard
     hostname: wazuh.dashboard
     restart: unless-stopped
